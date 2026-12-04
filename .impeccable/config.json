@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "styles/notion.css"
+        ],
+        "createdAt": "2026-12-04T09:00:41.528Z",
+        "reason": "Agent reviewed: both findings target semantic .notion-quote blockquote borders from upstream commits b816c6d5c (2021) and 29f83c52d (2022); rendered article confirms intentional quotation markers, preserved during upgrade."
+      }
+    ]
+  }
+}
