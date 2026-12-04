@@ -1,17 +1,17 @@
 /* eslint-disable @next/next/no-img-element */
 
-import { siteConfig } from '@/lib/config'
+import { starterConfig } from '../config'
 
 /**
  * 合作伙伴
  * @returns
  */
 export const Brand = () => {
-  const brands = siteConfig('STARTER_BRANDS')
+  const brands = starterConfig('STARTER_BRANDS')
   return (
     <>
       {/* <!-- ====== Brands Section Start --> */}
-      <section className='pb-20 dark:bg-dark'>
+      <section className='py-20 dark:bg-dark'>
         <div className='container px-4'>
           <div className='-mx-4 flex flex-wrap items-center justify-center gap-8 xl:gap-11'>
             {brands?.map((item, index) => {
