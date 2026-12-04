@@ -195,7 +195,9 @@ const LayoutBase = props => {
                 'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
               }>
               <div className='py-14 sticky top-0'>
-                <ArticleInfo post={props?.post ? props?.post : props.notice} />
+                {!post && (
+                  <ArticleInfo post={props.notice} className='pt-10 pb-6' />
+                )}
 
                 <div>
                   {/* 桌面端目录 */}
@@ -307,6 +309,8 @@ const LayoutSlug = props => {
             )}
             {post?.title}
           </h1>
+
+          <ArticleInfo post={post} />
 
           {/* Notion文章主体 */}
           {post && (
