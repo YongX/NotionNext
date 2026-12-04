@@ -171,4 +171,26 @@ describe('PrismMac code side panel', () => {
     expect(document.querySelector('.collapse-wrapper')).toBeInTheDocument()
     expect(document.querySelector('.collapse-side-panel-button')).not.toBeInTheDocument()
   })
+
+  it.each([true, false])('toggles code visibility from an initial expanded state of %s without measuring layout', expanded => {
+    const toolbar = appendCodeToolbar()
+    renderCollapseCode(true, expanded)
+
+    const panel = document.querySelector('.collapse-panel')
+    const header = document.querySelector('.collapse-header')
+    const readHeight = jest.fn(() => { throw new Error('Unexpected layout measurement') })
+    Object.defineProperty(panel, 'scrollHeight', { get: readHeight })
+
+    expect(header).toHaveAttribute('aria-expanded', String(expanded))
+    expect(panel.hidden).toBe(!expanded)
+    if (expanded) expect(toolbar).toBeVisible()
+    else expect(toolbar).not.toBeVisible()
+
+    fireEvent.click(header)
+    expect(header).toHaveAttribute('aria-expanded', String(!expanded))
+    expect(panel.hidden).toBe(expanded)
+    fireEvent.click(header)
+    expect(panel.hidden).toBe(!expanded)
+    expect(readHeight).not.toHaveBeenCalled()
+  })
 })

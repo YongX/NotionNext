@@ -103,7 +103,7 @@ pre.notion-code {
   -webkit-backdrop-filter: saturate(160%) blur(10px);
   backdrop-filter: saturate(160%) blur(10px);
   overflow: hidden;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 html.dark .collapse-panel-wrapper {
@@ -197,18 +197,12 @@ html.dark .collapse-side-panel-button:hover {
 
 .collapse-panel {
   min-width: 0;
-  max-height: 0;
   overflow: hidden;
   border-top: 1px solid rgba(0, 0, 0, 0.06);
-  transition: max-height 0.32s ease;
 }
 
 html.dark .collapse-panel {
   border-top-color: rgba(255, 255, 255, 0.08);
-}
-
-.collapse-panel.is-expanded {
-  max-height: none;
 }
 
 /* 折叠块内只保留外层容器的边框、圆角和阴影 */

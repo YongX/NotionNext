@@ -590,7 +590,7 @@ export const renderCollapseCode = (codeCollapse, codeCollapseExpandDefault) => {
         panelWrapper.classList.toggle('is-expanded', expanded)
         panel.classList.toggle('is-expanded', expanded)
         header.setAttribute('aria-expanded', expanded ? 'true' : 'false')
-        panel.style.maxHeight = expanded ? `${panel.scrollHeight}px` : '0px'
+        panel.hidden = !expanded
       }
 
       header.addEventListener('click', () => {

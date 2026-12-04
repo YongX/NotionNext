@@ -1039,7 +1039,7 @@ code[class*='language-'] {
 .notion-list-view {
   position: relative;
   padding-left: 0;
-  transition: padding 200ms ease-out;
+  transition: none;
   max-width: 100%;
 }
 
@@ -1108,7 +1108,7 @@ code[class*='language-'] {
   float: left;
   min-width: 100%;
   padding-left: 0;
-  transition: padding 200ms ease-out;
+  transition: none;
 }
 
 .notion-board-header {
@@ -1891,7 +1891,7 @@ svg + .notion-page-title-text {
   float: left;
   min-width: var(--notion-max-width);
   padding-left: 0;
-  transition: padding 200ms ease-out;
+  transition: none;
   @apply px-0 !important;
 }
 
