@@ -149,10 +149,10 @@ const LayoutBase = props => {
           className={`${siteConfig('LAYOUT_SIDEBAR_REVERSE') ? 'flex-row-reverse' : ''} relative flex justify-between w-full gap-x-6 h-full mx-auto max-w-screen-4xl`}>
           {/* 左侧推拉抽屉 */}
           {fullWidth ? null : (
-            <div className={'hidden md:block relative z-10 '}>
-              <div className='w-80 pt-14 pb-4 sticky top-0 h-screen flex justify-between flex-col'>
+            <aside className='gitbook-sidebar hidden md:block relative z-10' aria-label='文章导航'>
+              <div className='gitbook-sidebar-inner sticky top-0 h-screen flex flex-col'>
                 {/* 导航 */}
-                <div className='overflow-y-scroll scroll-hidden pt-10 pl-5'>
+                <div className='gitbook-sidebar-scroll overflow-y-auto'>
                   {/* 嵌入 */}
                   {slotLeft}
 
@@ -162,7 +162,7 @@ const LayoutBase = props => {
                 {/* 页脚 */}
                 <Footer {...props} />
               </div>
-            </div>
+            </aside>
           )}
 
           {/* 中间内容区域 */}
@@ -183,7 +183,7 @@ const LayoutBase = props => {
             </div>
 
             {/* 底部 */}
-            <div className='md:hidden'>
+            <div className='gitbook-mobile-footer md:hidden'>
               <Footer {...props} />
             </div>
           </div>
@@ -192,7 +192,7 @@ const LayoutBase = props => {
           {fullWidth ? null : (
             <div
               className={
-                'w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
+                'gitbook-right-sidebar w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
               }>
               <div className='py-14 sticky top-0'>
                 {!post && (
@@ -212,10 +212,9 @@ const LayoutBase = props => {
                         CONFIG
                       ) === 'true' && <RevolverMaps />}
                       <Live2D />
+                      <Announcement {...props} />
                     </>
                   )}
-                  {/* gitbook主题首页只显示公告 */}
-                  <Announcement {...props} />
                 </div>
 
                 <AdSlot type='in-article' />
@@ -244,7 +243,7 @@ const LayoutBase = props => {
  * 首页保留欢迎文案，不自动跳转到文章。
  */
 const LayoutIndex = () => {
-  return <p className='mt-10'>先随便看看吧</p>
+  return <p className='gitbook-welcome'>先随便看看吧</p>
 }
 
 /**
@@ -303,7 +302,7 @@ const LayoutSlug = props => {
       {!lock && (
         <div id='container'>
           {/* title */}
-          <h1 className='text-3xl pt-12  dark:text-gray-300'>
+          <h1 className='gitbook-article-title text-3xl pt-12 dark:text-gray-300'>
             {siteConfig('POST_TITLE_ICON') && (
               <NotionIcon icon={post?.pageIcon} />
             )}

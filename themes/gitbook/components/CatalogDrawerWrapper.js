@@ -25,6 +25,8 @@ const CatalogDrawerWrapper = ({ post, cRef }) => {
     <>
       <div
         id='gitbook-toc-float'
+        aria-hidden={!tocVisible}
+        inert={!tocVisible ? '' : undefined}
         className='fixed top-0 right-0 z-40 md:hidden'>
         {/* 侧边菜单 */}
         <div
@@ -38,11 +40,13 @@ const CatalogDrawerWrapper = ({ post, cRef }) => {
             <>
               <div className='px-4 pb-2 flex justify-between items-center border-b border-gray-200 dark:border-black font-bold text-gray-800 dark:text-gray-200'>
                 <span>{locale.COMMON.TABLE_OF_CONTENTS}</span>
-                <i
-                  className='fas fa-times p-1 cursor-pointer text-gray-500 dark:text-gray-400'
+                <button
+                  type='button'
+                  aria-label='关闭目录'
+                  className='gitbook-drawer-close'
                   onClick={() => {
                     changeTocVisible(false)
-                  }}></i>
+                  }}><i className='fas fa-times' aria-hidden='true' /></button>
               </div>
               <div className='text-gray-600 dark:text-gray-400 px-3'>
                 <Catalog post={post} />

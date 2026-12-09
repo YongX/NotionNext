@@ -1,218 +1,98 @@
 import QrCode from '@/components/QrCode'
 import { siteConfig } from '@/lib/config'
-import { useRef, useState } from 'react'
 import { handleEmailClick } from '@/lib/plugins/mailEncrypt'
+import { useRef, useState } from 'react'
 
-/**
- * 社交联系方式按钮组
- * @returns {JSX.Element}
- * @constructor
- */
-const SocialButton = () => {
-  const CONTACT_GITHUB = siteConfig('CONTACT_GITHUB')
-  const CONTACT_ORCID = siteConfig('CONTACT_ORCID')
-  const CONTACT_CSDN = siteConfig('CONTACT_CSDN')
-  const CONTACT_JUEJIN = siteConfig('CONTACT_JUEJIN')
-  const CONTACT_TWITTER = siteConfig('CONTACT_TWITTER')
-  const CONTACT_TELEGRAM = siteConfig('CONTACT_TELEGRAM')
+const SOCIAL_LINKS = [
+  ['CONTACT_GITHUB', 'GitHub', 'fab fa-github'],
+  ['CONTACT_ORCID', 'ORCID', 'fab fa-orcid'],
+  ['CONTACT_CSDN', 'CSDN', 'fab fa-csdn'],
+  ['CONTACT_JUEJIN', '稀土掘金', 'fab fa-juejin'],
+  ['CONTACT_TWITTER', 'Twitter', 'fab fa-twitter'],
+  ['CONTACT_TELEGRAM', 'Telegram', 'fab fa-telegram'],
+  ['CONTACT_LINKEDIN', 'LinkedIn', 'fab fa-linkedin'],
+  ['CONTACT_WEIBO', '微博', 'fab fa-weibo'],
+  ['CONTACT_INSTAGRAM', 'Instagram', 'fab fa-instagram'],
+  ['CONTACT_BILIBILI', '哔哩哔哩', 'fab fa-bilibili'],
+  ['CONTACT_YOUTUBE', 'YouTube', 'fab fa-youtube']
+]
 
-  const CONTACT_LINKEDIN = siteConfig('CONTACT_LINKEDIN')
-  const CONTACT_WEIBO = siteConfig('CONTACT_WEIBO')
-  const CONTACT_INSTAGRAM = siteConfig('CONTACT_INSTAGRAM')
-  const CONTACT_EMAIL = siteConfig('CONTACT_EMAIL')
-  const ENABLE_RSS = siteConfig('ENABLE_RSS')
-  const CONTACT_BILIBILI = siteConfig('CONTACT_BILIBILI')
-  const CONTACT_YOUTUBE = siteConfig('CONTACT_YOUTUBE')
-
-  const CONTACT_XIAOHONGSHU = siteConfig('CONTACT_XIAOHONGSHU')
-  const CONTACT_ZHISHIXINGQIU = siteConfig('CONTACT_ZHISHIXINGQIU')
-  const CONTACT_WEHCHAT_PUBLIC = siteConfig('CONTACT_WEHCHAT_PUBLIC')
+/** 保留已配置的联系方式，邮箱仍在用户点击时解密。 */
+export default function SocialButton() {
+  const email = siteConfig('CONTACT_EMAIL')
+  const wechat = siteConfig('CONTACT_WEHCHAT_PUBLIC')
+  const emailIcon = useRef(null)
   const [qrCodeShow, setQrCodeShow] = useState(false)
 
-  const openPopover = () => {
-    setQrCodeShow(true)
-  }
-  const closePopover = () => {
-    setQrCodeShow(false)
-  }
-
-  const emailIcon = useRef(null)
-
-
   return (
-    <div className='w-full justify-center flex-wrap flex'>
-      <div className='space-x-3 text-xl flex items-center text-gray-600 dark:text-gray-300 '>
-        {CONTACT_GITHUB && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'github'}
-            href={CONTACT_GITHUB}>
-            <i className='transform hover:scale-125 duration-150 fab fa-github dark:hover:text-green-400 hover:text-green-600' />
+    <div className='gitbook-social-links' aria-label='联系与订阅'>
+      {email && (
+        <a
+          ref={emailIcon}
+          role='link'
+          tabIndex={0}
+          aria-label='邮件联系'
+          title='邮件联系'
+          onClick={e => handleEmailClick(e, emailIcon, email)}
+          onKeyDown={e => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              e.currentTarget.click()
+            }
+          }}>
+          <i className='far fa-envelope' aria-hidden='true' />
+          <span>联系</span>
+        </a>
+      )}
+      {siteConfig('ENABLE_RSS') && (
+        <a href='/rss/feed.xml' target='_blank' rel='noreferrer' title='RSS 订阅'>
+          <i className='fas fa-rss' aria-hidden='true' />
+          <span>订阅</span>
+        </a>
+      )}
+      {SOCIAL_LINKS.map(([key, label, icon]) => {
+        const href = siteConfig(key)
+        return href ? (
+          <a key={key} href={href} target='_blank' rel='noreferrer' title={label} aria-label={label}>
+            <i className={icon} aria-hidden='true' />
           </a>
-        )}
-        {CONTACT_ORCID && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'ORCID'}
-            href={CONTACT_ORCID}>
-            <i className='transform hover:scale-125 duration-150 fab fa-orcid dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_CSDN && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'CSDN'}
-            href={CONTACT_CSDN}>
-            <i className='transform hover:scale-125 duration-150 fab fa-csdn dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_JUEJIN && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'稀土掘金'}
-            href={CONTACT_JUEJIN}>
-            <i className='transform hover:scale-125 duration-150 fab fa-juejin dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_TWITTER && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'twitter'}
-            href={CONTACT_TWITTER}>
-            <i className='transform hover:scale-125 duration-150 fab fa-twitter dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_TELEGRAM && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            href={CONTACT_TELEGRAM}
-            title={'telegram'}>
-            <i className='transform hover:scale-125 duration-150 fab fa-telegram dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_LINKEDIN && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            href={CONTACT_LINKEDIN}
-            title={'linkIn'}>
-            <i className='transform hover:scale-125 duration-150 fab fa-linkedin dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_WEIBO && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'weibo'}
-            href={CONTACT_WEIBO}>
-            <i className='transform hover:scale-125 duration-150 fab fa-weibo dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_INSTAGRAM && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'instagram'}
-            href={CONTACT_INSTAGRAM}>
-            <i className='transform hover:scale-125 duration-150 fab fa-instagram dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_EMAIL && (
-          <a
-            onClick={e => handleEmailClick(e, emailIcon, CONTACT_EMAIL)}
-            title='email'
-            className='cursor-pointer'
-            ref={emailIcon}>
-            <i className='transform hover:scale-125 duration-150 fas fa-envelope dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {ENABLE_RSS && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'RSS'}
-            href={'/rss/feed.xml'}>
-            <i className='transform hover:scale-125 duration-150 fas fa-rss dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_BILIBILI && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'bilibili'}
-            href={CONTACT_BILIBILI}>
-            <i className='transform hover:scale-125 duration-150 dark:hover:text-green-400 hover:text-green-600 fab fa-bilibili' />
-          </a>
-        )}
-        {CONTACT_YOUTUBE && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'youtube'}
-            href={CONTACT_YOUTUBE}>
-            <i className='transform hover:scale-125 duration-150 fab fa-youtube dark:hover:text-green-400 hover:text-green-600' />
-          </a>
-        )}
-        {CONTACT_XIAOHONGSHU && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'小红书'}
-            href={CONTACT_XIAOHONGSHU}>
+        ) : null
+      })}
+      {[
+        ['CONTACT_XIAOHONGSHU', '小红书', '/svg/xiaohongshu.svg'],
+        ['CONTACT_ZHISHIXINGQIU', '知识星球', '/svg/zhishixingqiu.svg']
+      ].map(([key, label, src]) => {
+        const href = siteConfig(key)
+        return href ? (
+          <a key={key} href={href} target='_blank' rel='noreferrer' title={label} aria-label={label}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className='transform hover:scale-125 duration-150 w-6'
-              src='/svg/xiaohongshu.svg'
-              alt='小红书'
-            />
+            <img src={src} alt='' width={18} height={18} />
           </a>
-        )}
-        {CONTACT_ZHISHIXINGQIU && (
-          <a
-            target='_blank'
-            rel='noreferrer'
-            title={'知识星球'}
-            className='flex justify-center items-center'
-            href={CONTACT_ZHISHIXINGQIU}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              className='transform hover:scale-125 duration-150 w-6'
-              src='/svg/zhishixingqiu.svg'
-              alt='知识星球'
-            />{' '}
-          </a>
-        )}
-        {CONTACT_WEHCHAT_PUBLIC && (
+        ) : null
+      })}
+      {wechat && (
+        <div
+          className='gitbook-wechat'
+          onMouseEnter={() => {
+            if (window.matchMedia('(hover: hover)').matches) setQrCodeShow(true)
+          }}
+          onMouseLeave={() => setQrCodeShow(false)}>
           <button
-            onMouseEnter={openPopover}
-            onMouseLeave={closePopover}
-            aria-label={'微信公众号'}>
-            <div id='wechat-button'>
-              <i className='transform scale-105 hover:scale-125 duration-150 fab fa-weixin  dark:hover:text-green-400 hover:text-green-600' />
-            </div>
-            {/* 二维码弹框 */}
-            <div className='absolute'>
-              <div
-                id='pop'
-                className={
-                  (qrCodeShow ? 'opacity-100 ' : ' invisible opacity-0') +
-                  ' z-40 absolute bottom-10 -left-10 bg-white shadow-xl transition-all duration-200 text-center'
-                }>
-                <div className='p-2 mt-1 w-28 h-28'>
-                  {qrCodeShow && <QrCode value={CONTACT_WEHCHAT_PUBLIC} />}
-                </div>
-              </div>
-            </div>
+            type='button'
+            aria-label='微信公众号二维码'
+            aria-expanded={qrCodeShow}
+            onClick={() => setQrCodeShow(value => !value)}
+            onKeyDown={e => { if (e.key === 'Escape') setQrCodeShow(false) }}
+            onBlur={() => setQrCodeShow(false)}>
+            <i className='fab fa-weixin' aria-hidden='true' />
           </button>
-        )}
-      </div>
+          {qrCodeShow && (
+            <div className='gitbook-wechat-code'>
+              <QrCode value={wechat} />
+            </div>
+          )}
+        </div>
+      )}
     </div>
   )
 }
-export default SocialButton

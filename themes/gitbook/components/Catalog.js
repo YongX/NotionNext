@@ -1,7 +1,7 @@
 import { isBrowser } from '@/lib/utils'
 import throttle from 'lodash.throttle'
 import { uuidToId } from 'notion-utils'
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 /**
  * 目录导航组件
@@ -14,21 +14,12 @@ const Catalog = ({ post }) => {
   // 同步选中目录事件
   const [activeSection, setActiveSection] = useState(null)
 
-  // 监听滚动事件
-  useEffect(() => {
-    window.addEventListener('scroll', actionSectionScrollSpy, { passive: true })
-    actionSectionScrollSpy()
-    return () => {
-      window.removeEventListener('scroll', actionSectionScrollSpy)
-    }
-  }, [post])
-
   const throttleMs = 200
-  const actionSectionScrollSpy = useCallback(
-    throttle(() => {
+  const actionSectionScrollSpy = useMemo(
+    () => throttle(() => {
       const sections = document.getElementsByClassName('notion-h')
       let prevBBox = null
-      let currentSectionId = null
+      let currentSectionId = toc?.length ? uuidToId(toc[0].id) : null
       for (let i = 0; i < sections.length; ++i) {
         const section = sections[i]
         if (!section || !(section instanceof Element)) continue
@@ -48,8 +39,8 @@ const Catalog = ({ post }) => {
         break
       }
       setActiveSection(currentSectionId)
-      const tocIds = post?.toc?.map(t => uuidToId(t.id)) || []
-      const index = tocIds.indexOf(currentSectionId) || 0
+      const tocIds = toc?.map(t => uuidToId(t.id)) || []
+      const index = Math.max(0, tocIds.indexOf(currentSectionId))
       if (isBrowser && tocIds?.length > 0) {
         for (const tocWrapper of document?.getElementsByClassName(
           'toc-wrapper'
@@ -57,8 +48,15 @@ const Catalog = ({ post }) => {
           tocWrapper?.scrollTo({ top: 28 * index, behavior: 'smooth' })
         }
       }
-    }, throttleMs)
+    }, throttleMs),
+    [toc]
   )
+
+  useEffect(() => {
+    window.addEventListener('scroll', actionSectionScrollSpy, { passive: true })
+    actionSectionScrollSpy()
+    return () => window.removeEventListener('scroll', actionSectionScrollSpy)
+  }, [actionSectionScrollSpy])
 
   // 无目录就直接返回空
   if (!toc || toc?.length < 1) {
@@ -67,23 +65,21 @@ const Catalog = ({ post }) => {
 
   return (
     <>
-      {/* <div className='w-full hidden md:block'>
-        <i className='mr-1 fas fa-stream' />{locale.COMMON.TABLE_OF_CONTENTS}
-        </div> */}
+      <p className='gitbook-catalog-title'>本页目录</p>
 
       <div
         id='toc-wrapper'
         className='toc-wrapper overflow-y-auto my-2 max-h-80 overscroll-none scroll-hidden'>
-        <nav className='h-full text-gray-700 dark:text-gray-300'>
+        <nav className='gitbook-catalog h-full text-gray-700 dark:text-gray-300' aria-label='本页目录'>
           {toc?.map(tocItem => {
             const id = uuidToId(tocItem.id)
             return (
               <a
                 key={id}
                 href={`#${id}`}
+                aria-current={activeSection === id ? 'location' : undefined}
                 //  notion-table-of-contents-item
-                className={`${activeSection === id ? 'border-green-500 text-green-600 dark:border-green-500 dark:text-green-400 font-bold' : 'border-gray-300 dark:border-gray-700'} border-l pl-4 block hover:text-green-500 dark:hover:text-green-400 duration-300 transform font-light
-              notion-table-of-contents-item-indent-level-${tocItem.indentLevel} catalog-item `}>
+                className={`gitbook-catalog-link notion-table-of-contents-item-indent-level-${tocItem.indentLevel} catalog-item`}>
                 <span
                   style={{
                     display: 'inline-block',

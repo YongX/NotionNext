@@ -29,6 +29,8 @@ const PageNavDrawer = props => {
     <>
       <div
         id='gitbook-left-float'
+        aria-hidden={!pageNavVisible}
+        inert={!pageNavVisible ? '' : undefined}
         className='fixed top-0 left-0 z-40 md:hidden'>
         {/* 侧边菜单 */}
         <div
@@ -36,11 +38,13 @@ const PageNavDrawer = props => {
                       overflow-y-hidden shadow-card w-72 duration-200 fixed left-2 bottom-20 rounded-xl py-2 bg-white dark:bg-hexo-black-gray dark:border dark:border-black`}>
           <div className='px-4 pb-2 flex justify-between items-center border-b border-gray-200 dark:border-black font-bold text-gray-800 dark:text-gray-200'>
             <span>{locale.COMMON.ARTICLE_LIST}</span>
-            <i
-              className='fas fa-times p-1 cursor-pointer text-gray-500 dark:text-gray-400'
+            <button
+              type='button'
+              aria-label='关闭文章列表'
+              className='gitbook-drawer-close'
               onClick={() => {
                 changePageNavVisible(false)
-              }}></i>
+              }}><i className='fas fa-times' aria-hidden='true' /></button>
           </div>
           {/* 所有文章列表 */}
           <div className='text-gray-600 dark:text-gray-400 h-96 overflow-y-scroll p-3'>

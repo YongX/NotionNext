@@ -34,7 +34,7 @@ const NavPostList = props => {
   useEffect(() => {
     // 展开文件夹
     setTimeout(() => {
-      const currentPath = decodeURIComponent(router.asPath.split('?')[0])
+      const currentPath = decodeURIComponent(router.asPath.split(/[?#]/)[0])
       const defaultOpenIndex = getDefaultOpenIndexByPath(
         categoryFolders,
         currentPath
@@ -96,7 +96,9 @@ const NavPostList = props => {
       id='posts-wrapper'
       className='w-full flex-grow space-y-0.5 pr-4 tracking-wider'>
       {/* 当前文章 */}
-      <BlogPostCard className='mb-4' post={homePost} />
+      {String(homePost.title || '').trim() && (
+        <BlogPostCard className='mb-4' post={homePost} />
+      )}
 
       {/* 文章列表 */}
       {categoryFolders?.map((group, index) => (

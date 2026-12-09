@@ -50,7 +50,7 @@ test.each(['ALGOLIA_APP_ID', 'ALGOLIA_SEARCH_ONLY_APP_KEY', 'ALGOLIA_INDEX'])(
   missingKey => {
     delete mockConfig[missingKey]
     renderSearch()
-    const input = screen.getByPlaceholderText('Search')
+    const input = screen.getByRole('textbox', { name: '搜索文章' })
     act(() => input.focus())
     fireEvent.change(input, { target: { value: 'First' } })
     fireEvent.keyUp(input, { key: 't', keyCode: 84 })
@@ -72,7 +72,7 @@ test.each(['button', 'Escape'])('closing Algolia with %s restores the GitBook in
   const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime })
   try {
     renderSearch()
-    const input = screen.getByPlaceholderText('Search')
+    const input = screen.getByRole('textbox', { name: '搜索文章' })
     act(() => input.focus())
     act(() => jest.advanceTimersByTime(100))
     const dialog = screen.getByRole('dialog', { name: '搜索' })

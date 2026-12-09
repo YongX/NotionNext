@@ -9,33 +9,33 @@ import SmartLink from '@/components/SmartLink'
 export default function ArticleAround({ prev, next }) {
   const { locale } = useGlobal()
 
-  if (!prev || !next) {
+  if (!prev && !next) {
     return <></>
   }
 
   return (
-    <section className='text-gray-800 dark:text-gray-400 flex items-center justify-between gap-x-3 my-4'>
-      <SmartLink
+    <nav className='gitbook-article-around' aria-label='相邻文章'>
+      {prev ? <SmartLink
         href={prev.href}
         passHref
-        className='rounded border w-full h-20 px-3 cursor-pointer justify-between items-center flex hover:text-green-500 duration-300'>
-        <i className='mr-1 fas fa-angle-left' />
+        className='gitbook-article-adjacent'>
+        <i className='fas fa-arrow-left' aria-hidden='true' />
         <div>
-          <div>{locale.COMMON.PREV_POST}</div>
-          <div>{prev.title}</div>
+          <span className='gitbook-adjacent-label'>{locale.COMMON.PREV_POST}</span>
+          <span className='gitbook-adjacent-title'>{prev.title}</span>
         </div>
-      </SmartLink>
+      </SmartLink> : <span />}
 
-      <SmartLink
+      {next ? <SmartLink
         href={next.href}
         passHref
-        className='rounded border w-full h-20 px-3 cursor-pointer justify-between items-center flex hover:text-green-500 duration-300'>
+        className='gitbook-article-adjacent gitbook-article-next'>
         <div>
-          <div>{locale.COMMON.NEXT_POST}</div>
-          <div> {next.title}</div>
+          <span className='gitbook-adjacent-label'>{locale.COMMON.NEXT_POST}</span>
+          <span className='gitbook-adjacent-title'>{next.title}</span>
         </div>
-        <i className='ml-1 my-1 fas fa-angle-right' />
-      </SmartLink>
-    </section>
+        <i className='fas fa-arrow-right' aria-hidden='true' />
+      </SmartLink> : <span />}
+    </nav>
   )
 }

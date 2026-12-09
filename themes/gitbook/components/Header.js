@@ -1,5 +1,5 @@
 import Collapse from '@/components/Collapse'
-import DarkModeButton from '@/components/DarkModeButton'
+import { Moon, Sun } from '@/components/HeroIcons'
 import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { SignInButton, SignedOut, UserButton } from '@clerk/nextjs'
@@ -20,7 +20,7 @@ export default function Header(props) {
   const [isOpen, changeShow] = useState(false)
   const collapseRef = useRef(null)
 
-  const { locale } = useGlobal()
+  const { locale, isDarkMode, toggleDarkMode } = useGlobal()
 
   const defaultLinks = [
     {
@@ -65,7 +65,7 @@ export default function Header(props) {
   return (
     <div id='top-nav' className={'fixed top-0 w-full z-20 ' + className}>
       {/* PC端菜单 */}
-      <div className='flex justify-center border-b dark:border-black items-center w-full h-16 bg-white dark:bg-hexo-black-gray'>
+      <div className='gitbook-header-bar flex justify-center border-b dark:border-black items-center w-full h-16 bg-white dark:bg-hexo-black-gray'>
         <div className='px-5 max-w-screen-4xl w-full flex gap-x-3 justify-between items-center'>
           {/* 左侧*/}
           <div className='flex'>
@@ -95,20 +95,29 @@ export default function Header(props) {
                 <UserButton />
               </>
             )}
-            <DarkModeButton className='text-sm items-center h-full hidden md:flex' />
+            <button
+              type='button'
+              className='gitbook-theme-toggle'
+              onClick={toggleDarkMode}
+              aria-label={isDarkMode ? '切换为浅色模式' : '切换为深色模式'}>
+              {isDarkMode ? <Sun /> : <Moon />}
+            </button>
             <SearchInput className='hidden md:flex md:w-52 lg:w-72' />
             {/* 折叠按钮、仅移动端显示 */}
             <div className='mr-1 flex md:hidden justify-end items-center space-x-4  dark:text-gray-200'>
-              <DarkModeButton className='flex text-md items-center h-full' />
-              <div
+              <button
+                type='button'
+                className='gitbook-mobile-menu-toggle'
+                aria-label={isOpen ? '关闭菜单' : '打开菜单'}
+                aria-expanded={isOpen}
                 onClick={toggleMenuOpen}
-                className='cursor-pointer text-lg hover:scale-110 duration-150'>
+              >
                 {isOpen ? (
                   <i className='fas fa-times' />
                 ) : (
                   <i className='fa-solid fa-bars' />
                 )}
-              </div>
+              </button>
             </div>
           </div>
         </div>

@@ -49,26 +49,29 @@ const NavPostItem = props => {
   if (group?.category) {
     return (
       <>
-        <div
+        <button
+          type='button'
+          aria-expanded={expanded}
           onMouseEnter={onHoverToggle}
           onClick={toggleOpenSubMenu}
-          className='cursor-pointer relative flex justify-between text-md p-2 rounded-md hover:bg-gray-50 dark:hover:bg-gray-900 dark:hover:text-gray-200'
+          className='gitbook-nav-group'
           key={group?.category}>
           <span className={`${expanded && 'font-semibold'}`}>
             {group?.category}
           </span>
           <div className='inline-flex items-center select-none pointer-events-none '>
             <i
-              className={`px-2 fas fa-chevron-left transition-all opacity-50 duration-700 ${expanded ? '-rotate-90' : ''}`}></i>
+              aria-hidden='true'
+              className={`fas fa-chevron-right transition-transform duration-200 ${expanded ? 'rotate-90' : ''}`}></i>
           </div>
           {groupHasLatest &&
             siteConfig('GITBOOK_LATEST_POST_RED_BADGE') &&
             !expanded && <Badge />}
-        </div>
+        </button>
         <Collapse isOpen={expanded} onHeightChange={props.onHeightChange}>
           {group?.items?.map((post, index) => (
-            <div key={index} className='ml-3 border-l border-gray-200 dark:border-gray-700'>
-              <BlogPostCard className='ml-3' post={post} />
+            <div key={index} className='gitbook-nav-children'>
+              <BlogPostCard post={post} />
             </div>
           ))}
         </Collapse>

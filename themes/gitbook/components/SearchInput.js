@@ -135,11 +135,12 @@ const SearchInput = ({ currentSearch, cRef, className }) => {
       </div>
       <input
         ref={searchInputRef}
+        aria-label='搜索文章'
         type='text'
         className={`rounded-lg border dark:border-black pl-12 leading-10 placeholder-gray-500 outline-none w-full transition focus:shadow-lg text-black bg-gray-100 dark:bg-black dark:text-white`}
         onFocus={handleFocus}
         onKeyUp={handleKeyUp}
-        placeholder='Search'
+        placeholder='搜索文章'
         onCompositionStart={lockSearchInput}
         onCompositionUpdate={lockSearchInput}
         onCompositionEnd={unLockSearchInput}
