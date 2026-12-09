@@ -30,7 +30,7 @@ import CatalogDrawerWrapper from './components/CatalogDrawerWrapper'
 import CategoryItem from './components/CategoryItem'
 import Footer from './components/Footer'
 import Header from './components/Header'
-import InfoCard from './components/InfoCard'
+import HomePage, { HomeCategoryPage } from './components/HomePage'
 import JumpToTopButton from './components/JumpToTopButton'
 import NavPostList from './components/NavPostList'
 import PageNavDrawer from './components/PageNavDrawer'
@@ -195,7 +195,7 @@ const LayoutBase = props => {
                 'gitbook-right-sidebar w-72 hidden 2xl:block dark:border-transparent flex-shrink-0 relative z-10 '
               }>
               <div className='py-14 sticky top-0'>
-                {!post && (
+                {!post && router.route !== '/' && (
                   <ArticleInfo post={props.notice} className='pt-10 pb-6' />
                 )}
 
@@ -205,14 +205,24 @@ const LayoutBase = props => {
                   {slotRight}
                   {router.route === '/' && (
                     <>
-                      <InfoCard {...props} />
+                      <nav className='gitbook-home-outline' aria-label='首页导航'>
+                        <p>在这页</p>
+                        <a href='#home-profile'>关于我</a>
+                        <a href='#home-recent'>最近更新</a>
+                        {props.categoryOptions?.some(category => category.count > 0) && (
+                          <a href='#home-topics'>写些什么</a>
+                        )}
+                      </nav>
                       {siteConfig(
                         'GITBOOK_WIDGET_REVOLVER_MAPS',
                         null,
                         CONFIG
                       ) === 'true' && <RevolverMaps />}
                       <Live2D />
-                      <Announcement {...props} />
+                      <details className='gitbook-home-announcement'>
+                        <summary>站点公告</summary>
+                        <Announcement {...props} />
+                      </details>
                     </>
                   )}
                 </div>
@@ -240,20 +250,19 @@ const LayoutBase = props => {
 }
 
 /**
- * 首页保留欢迎文案，不自动跳转到文章。
+ * 个人首页沿用欢迎文案，不自动跳转到文章。
  */
-const LayoutIndex = () => {
-  return <p className='gitbook-welcome'>先随便看看吧</p>
+const LayoutIndex = props => {
+  return <HomePage {...props} />
 }
 
 /**
- * 文章列表 无
- * 全靠页面导航
+ * 分类入口展示对应的公开文章，其他列表保持原有导航行为。
  * @param {*} props
  * @returns
  */
 const LayoutPostList = props => {
-  return <></>
+  return props.category ? <HomeCategoryPage {...props} /> : <></>
 }
 
 /**
