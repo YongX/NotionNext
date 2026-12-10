@@ -14,6 +14,57 @@ describe('convertInnerUrl', () => {
     window.history.replaceState({}, '', 'http://localhost/notice')
   })
 
+  it('does not reset external links to the current tab after article rendering', () => {
+    document.body.innerHTML = `<div id="notion-article">
+      <a class="notion-link" href="https://example.com/docs" target="_blank" rel="nofollow">External</a>
+    </div>`
+    convertInnerUrl({ allPages: [] })
+    const link = document.querySelector('a')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(link.rel.split(' ')).toEqual(expect.arrayContaining(['nofollow', 'noopener', 'noreferrer']))
+  })
+
+  it('opens mapped Notion links and ordinary body links in new tabs when enabled', () => {
+    document.body.innerHTML = `<div id="notion-article">
+      <a class="notion-page-link" href="https://www.notion.so/4aea95fb3fd5fcf81846aaaaaaaaaaaa">Notion page</a>
+      <a href="/posts/demo">Internal</a>
+      <a href="//external.example.com/docs">External</a>
+    </div>`
+    convertInnerUrl({
+      allPages: [{ short_id: 'fcf8-1846-aaaaaaaaaaaa', href: '/links' }],
+      openLinksInNewTab: true
+    })
+    expect(document.querySelector('.notion-page-link')).toHaveAttribute('href', '/links')
+    for (const link of document.querySelectorAll('a')) {
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  })
+
+  it('leaves same-document anchors and non-web protocols in the current page', () => {
+    document.body.innerHTML = `<div id="notion-article">
+      <a href="#section" target="_blank">Anchor</a>
+      <a href="http://localhost/notice#section" target="_blank">Absolute anchor</a>
+      <a href="mailto:test@example.com">Mail</a>
+      <a href="tel:1234">Phone</a>
+      <a href="http://[">Invalid</a>
+    </div>`
+    expect(() => convertInnerUrl({ allPages: [], openLinksInNewTab: true })).not.toThrow()
+    const links = document.querySelectorAll('a')
+    expect(links[0]).toHaveAttribute('target', '_self')
+    expect(links[1]).toHaveAttribute('target', '_self')
+    expect(links[2]).not.toHaveAttribute('target')
+    expect(links[3]).not.toHaveAttribute('target')
+  })
+
+  it('can keep mapped and other internal links in the current tab when disabled', () => {
+    document.body.innerHTML = `<div id="notion-article">
+      <a class="notion-link" href="http://localhost/other" target="_blank">Internal</a>
+    </div>`
+    convertInnerUrl({ allPages: [], openLinksInNewTab: false })
+    expect(document.querySelector('a')).toHaveAttribute('target', '_self')
+  })
+
   it('maps notice links to published Page records from allLinkPages', () => {
     document.body.innerHTML = `
       <div id="notion-article">

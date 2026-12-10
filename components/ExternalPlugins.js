@@ -33,6 +33,7 @@ const ExternalPlugin = props => {
     null,
     NOTION_CONFIG
   )
+  const POST_LINK_OPEN_NEW_TAB = siteConfig('POST_LINK_OPEN_NEW_TAB', true, NOTION_CONFIG)
   const ANALYTICS_ACKEE_TRACKER = siteConfig(
     'ANALYTICS_ACKEE_TRACKER',
     null,
@@ -212,13 +213,15 @@ const ExternalPlugin = props => {
       convertInnerUrl({
         allPages: innerLinkPages,
         lang: lang,
-        innerPageUrlParentPath: INNER_PAGE_URL_PARENT_PATH
+        innerPageUrlParentPath: INNER_PAGE_URL_PARENT_PATH,
+        openLinksInNewTab: POST_LINK_OPEN_NEW_TAB
       })
     }, 500)
   }, [
     router,
     ADSENSE_GOOGLE_ID,
     INNER_PAGE_URL_PARENT_PATH,
+    POST_LINK_OPEN_NEW_TAB,
     innerLinkPages,
     lang
   ])

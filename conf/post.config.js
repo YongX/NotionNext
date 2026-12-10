@@ -12,6 +12,10 @@ module.exports = {
   POST_SCHEDULE_PUBLISH:
     process.env.NEXT_PUBLIC_NOTION_SCHEDULE_PUBLISH || true, // 按照文章的发布时间字段，控制自动上下架
 
+  // 正文链接
+  POST_LINK_OPEN_NEW_TAB:
+    process.env.NEXT_PUBLIC_POST_LINK_OPEN_NEW_TAB ?? 'true', // 正文站内、站外链接新标签页打开，页内锚点除外
+
   // 分享条
   POST_SHARE_BAR_ENABLE: process.env.NEXT_PUBLIC_POST_SHARE_BAR || 'true', //文章底部分享条开关
   POSTS_SHARE_SERVICES:

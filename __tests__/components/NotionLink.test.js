@@ -3,6 +3,15 @@ import NotionLink, {
   shouldOpenNotionLinkInNewTab
 } from '@/components/NotionLink'
 
+const mockConfig = { POST_LINK_OPEN_NEW_TAB: false }
+jest.mock('@/lib/config', () => ({
+  siteConfig: (key, fallback) => mockConfig[key] ?? fallback
+}))
+
+beforeEach(() => {
+  mockConfig.POST_LINK_OPEN_NEW_TAB = false
+})
+
 describe('NotionLink', () => {
   it('opens external http links in a new tab', () => {
     render(<NotionLink href='https://example.com'>Example</NotionLink>)
@@ -57,6 +66,36 @@ describe('NotionLink', () => {
     expect(link).toHaveAttribute('target', '_blank')
     expect(link).toHaveAttribute('rel', 'noopener noreferrer')
   })
+
+  it.each(['/posts/demo', 'http://localhost/posts/demo', '?page=2'])(
+    'opens internal article links in a new tab when configured: %s',
+    href => {
+      mockConfig.POST_LINK_OPEN_NEW_TAB = true
+      render(<NotionLink href={href}>Article</NotionLink>)
+      const link = screen.getByRole('link', { name: 'Article' })
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  )
+
+  it('keeps page anchors in the current tab even with an explicit blank target', () => {
+    mockConfig.POST_LINK_OPEN_NEW_TAB = true
+    render(<NotionLink href='#section-1' target='_blank'>Section</NotionLink>)
+    expect(screen.getByRole('link', { name: 'Section' })).not.toHaveAttribute('target')
+  })
+
+  it('allows the configuration to retain same-tab internal navigation', () => {
+    render(<NotionLink href='/posts/demo'>Article</NotionLink>)
+    expect(screen.getByRole('link', { name: 'Article' })).not.toHaveAttribute('target')
+  })
+
+  it.each(['mailto:test@example.com', 'tel:1234'])(
+    'does not force a new tab for non-web links: %s', href => {
+      mockConfig.POST_LINK_OPEN_NEW_TAB = true
+      render(<NotionLink href={href}>Contact</NotionLink>)
+      expect(screen.getByRole('link', { name: 'Contact' })).not.toHaveAttribute('target')
+    }
+  )
 })
 
 describe('shouldOpenNotionLinkInNewTab', () => {

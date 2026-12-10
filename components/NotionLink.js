@@ -1,3 +1,5 @@
+import { siteConfig } from '@/lib/config'
+
 const EXTERNAL_HTTP_LINK = /^https?:\/\//i
 
 const mergeRelValues = (...values) => {
@@ -30,7 +32,11 @@ const isExternalHttpLink = (href, siteOrigin) => {
   }
 }
 
-export const shouldOpenNotionLinkInNewTab = (href, target, siteOrigin) => {
+export const shouldOpenNotionLinkInNewTab = (
+  href, target, siteOrigin, openInternalLinks = false
+) => {
+  if (typeof href === 'string' && href.startsWith('#')) return false
+
   if (target === '_blank') {
     return true
   }
@@ -41,12 +47,25 @@ export const shouldOpenNotionLinkInNewTab = (href, target, siteOrigin) => {
       ? window.location.origin
       : null)
 
+  if (openInternalLinks && typeof href === 'string' && href) {
+    try {
+      const url = new URL(href, fallbackOrigin || 'https://notionnext.local')
+      return ['http:', 'https:'].includes(url.protocol)
+    } catch {
+      return false
+    }
+  }
+
   return isExternalHttpLink(href, fallbackOrigin)
 }
 
 const NotionLink = ({ href, target, rel, ...props }) => {
-  const shouldOpenInNewTab = shouldOpenNotionLinkInNewTab(href, target)
-  const normalizedTarget = shouldOpenInNewTab ? '_blank' : target
+  const shouldOpenInNewTab = shouldOpenNotionLinkInNewTab(
+    href, target, undefined, siteConfig('POST_LINK_OPEN_NEW_TAB', true)
+  )
+  const normalizedTarget = typeof href === 'string' && href.startsWith('#')
+    ? undefined
+    : shouldOpenInNewTab ? '_blank' : target
   const normalizedRel = shouldOpenInNewTab
     ? mergeRelValues(rel, 'noopener noreferrer')
     : rel
