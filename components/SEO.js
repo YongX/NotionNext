@@ -89,6 +89,12 @@ const SEO = props => {
     NOTION_CONFIG
   )
 
+  const SEO_BING_SITE_VERIFICATION = siteConfig(
+    'SEO_BING_SITE_VERIFICATION',
+    null,
+    NOTION_CONFIG
+  )
+
   const BLOG_FAVICON = siteConfig('BLOG_FAVICON', null, NOTION_CONFIG)
   const pwaEnabled = siteConfig('PWA_ENABLE', false, NOTION_CONFIG)
   const pwaConfig = pwaEnabled
@@ -161,6 +167,9 @@ const SEO = props => {
           name='baidu-site-verification'
           content={SEO_BAIDU_SITE_VERIFICATION}
         />
+      )}
+      {SEO_BING_SITE_VERIFICATION && (
+        <meta name='msvalidate.01' content={SEO_BING_SITE_VERIFICATION} />
       )}
 
       {/* 基础SEO元数据 */}

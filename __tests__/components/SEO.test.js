@@ -6,6 +6,7 @@ jest.mock('@/lib/config', () => ({
 }))
 
 jest.mock('@/lib/global', () => ({
+  getGlobalSnapshot: () => null,
   useGlobal: () => ({
     locale: {
       NAV: { ARCHIVE: 'Archive', SEARCH: 'Search', PAGE_NOT_FOUND: 'Not Found' },
@@ -49,6 +50,56 @@ const renderSeo = fontUrl => {
     />
   )
 }
+
+describe('Bing site verification', () => {
+  const renderVerification = (envValue, notionConfig = {}) => {
+    jest.replaceProperty(process, 'env', {
+      ...process.env,
+      NEXT_PUBLIC_SEO_BING_SITE_VERIFICATION: envValue
+    })
+    // Reload the config with the test environment before rendering.
+    jest.isolateModules(() => {
+      const { siteConfig: readConfig } = jest.requireActual('@/lib/config')
+      siteConfig.mockImplementation(readConfig)
+    })
+    return render(
+      <SEO
+        siteInfo={global.testUtils.mockSiteInfo}
+        NOTION_CONFIG={notionConfig}
+      />
+    ).container
+  }
+
+  it('omits the Bing tag when unconfigured', () => {
+    const page = renderVerification('')
+    expect(page.querySelector('meta[name="msvalidate.01"]')).toBeNull()
+  })
+
+  it('uses the public environment value without Notion configuration', () => {
+    const page = renderVerification('bing-env')
+    expect(page.querySelector('meta[name="msvalidate.01"]')).toHaveAttribute(
+      'content',
+      'bing-env'
+    )
+  })
+
+  it('prefers Notion and keeps Google and Baidu verification tags', () => {
+    const page = renderVerification('bing-env', {
+      SEO_BING_SITE_VERIFICATION: 'bing-notion',
+      SEO_GOOGLE_SITE_VERIFICATION: 'google-test',
+      SEO_BAIDU_SITE_VERIFICATION: 'baidu-test'
+    })
+    const tags = page.querySelectorAll('meta[name="msvalidate.01"]')
+    expect(tags).toHaveLength(1)
+    expect(tags[0]).toHaveAttribute('content', 'bing-notion')
+    expect(
+      page.querySelector('meta[name="google-site-verification"]')
+    ).toHaveAttribute('content', 'google-test')
+    expect(
+      page.querySelector('meta[name="baidu-site-verification"]')
+    ).toHaveAttribute('content', 'baidu-test')
+  })
+})
 
 describe('SEO structured data', () => {
   const siteInfo = {
